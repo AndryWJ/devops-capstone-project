@@ -147,6 +147,24 @@ class TestAccountService(TestCase):
         resp = self.client.delete(BASE_URL)
         self.assertEqual(resp.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
 
+    def test_update_account(self):
+        """It should Update an existing Account"""
+        account = self._create_accounts(1)[0]
+        new_account = account.serialize()
+        new_account["name"] = "Something Known"
+        resp = self.client.put(f"{BASE_URL}/{account.id}", json=new_account)
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(resp.get_json()["name"], "Something Known")
+
+        resp = self.client.get(f"{BASE_URL}/{account.id}")
+        self.assertEqual(resp.get_json()["name"], "Something Known")
+
+    def test_update_account_not_found(self):
+        """It should not Update an Account that is not found"""
+        account = AccountFactory()
+        resp = self.client.put(f"{BASE_URL}/0", json=account.serialize())
+        self.assertEqual(resp.status_code, status.HTTP_404_NOT_FOUND)
+
     def test_create_account_location_header(self):
         """It should return a Location header that reads back the new Account"""
         account = AccountFactory()
